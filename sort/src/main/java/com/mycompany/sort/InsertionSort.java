@@ -1,44 +1,27 @@
-
 package com.mycompany.sort;
 
 public class InsertionSort {
-    void sort(int arr[])
-    {
-        int n = arr.length;
-        for (int i = 1; i < n; ++i) {
-            int key = arr[i];
+    public static void sort(int[] data) {
+        sort(data, false);
+    }
+
+    private static void sort(int[] data, boolean trace) {
+        for (int i = 1; i < data.length; i++) {
+            int key = data[i];
             int j = i - 1;
- 
-            /* Move elements of arr[0..i-1], that are
-               greater than key, to one position ahead
-               of their current position */
-            while (j >= 0 && arr[j] > key) {
-                arr[j + 1] = arr[j];
-                j = j - 1;
+            // Geser hanya nilai yang lebih besar agar urutan nilai yang sama tetap.
+            while (j >= 0 && data[j] > key) {
+                data[j + 1] = data[j];
+                j--;
             }
-            arr[j + 1] = key;
+            data[j + 1] = key;
+            if (trace) {
+                Sort.print("Sisipkan " + key, data);
+            }
         }
     }
- 
-    /* A utility function to print array of size n*/
-    static void printArray(int arr[])
-    {
-        int n = arr.length;
-        for (int i = 0; i < n; ++i)
-            System.out.print(arr[i] + " ");
- 
-        System.out.println();
-    }
- 
-    // Driver method
-    public static void main(String args[])
-    {
-        int arr[] = { 3,60,35,2,45,320,5};
- 
-        InsertionSort ob = new InsertionSort();
-        ob.sort(arr);
- 
-        printArray(arr);
-    }
-};
 
+    public static void main(String[] args) {
+        Sort.demo(args, data -> sort(data, true));
+    }
+}

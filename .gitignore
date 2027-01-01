@@ -1,6 +1,10 @@
 # Compiled class file
 *.class
 
+# Hasil kompilasi Maven dan javac
+/sort/target/
+/sort/out/
+
 # Log file
 *.log
 
