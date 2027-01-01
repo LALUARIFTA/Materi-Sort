@@ -15,6 +15,9 @@
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
     <symbol id="sim" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8 6 4-6 4Z"/></symbol>
+    <symbol id="compare" viewBox="0 0 24 24"><path d="M12 3v18M3 18v-5m5 5V6m8 12V9m5 9V5" stroke-width="2.4"/></symbol>
+    <symbol id="fast" viewBox="0 0 24 24"><path d="m4 5 9 7-9 7zm10 0 8 7-8 7"/></symbol>
+    <symbol id="choices" viewBox="0 0 24 24"><path d="m3 6 2 2 4-5m3 3h9M3 13l2 2 4-5m3 3h9M3 20h6m3 0h9"/></symbol>
     <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></symbol>
     <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v6m-4 0h8"/></symbol>
     <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3 9 9 0 1 0 21 13Z"/></symbol>
@@ -56,6 +59,7 @@
       <a class="brand" href="#simulasi"><img src="web/logo.svg" width="38" height="38" alt="">SortLab</a>
       <nav aria-label="Menu utama">
         <a href="#simulasi"><svg aria-hidden="true"><use href="#sim"/></svg>Simulasi</a>
+        <a href="#bandingkan"><svg aria-hidden="true"><use href="#compare"/></svg>Bandingkan</a>
         <a href="#materi"><svg aria-hidden="true"><use href="#book"/></svg>Materi</a>
         <a href="#kuis"><svg aria-hidden="true"><use href="#trophy"/></svg>Kuis</a>
       </nav>
@@ -79,8 +83,9 @@
       <div class="bench" id="bench">
         <div class="panel visual">
           <div class="toolbar">
-            <button id="random" class="control"><svg aria-hidden="true"><use href="#shuffle"/></svg>Acak<span> data</span></button>
-            <button id="edit" class="control"><svg aria-hidden="true"><use href="#pencil"/></svg>Ubah<span> data</span></button>
+            <button id="choose" class="control" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#choices"/></svg>Pilih<span> algoritma</span><b id="selectedCount"></b></button>
+            <button id="random" class="control" aria-label="Acak data" title="Acak data"><svg aria-hidden="true"><use href="#shuffle"/></svg>Acak<span> data</span></button>
+            <button id="edit" class="control" aria-label="Ubah data" title="Ubah data"><svg aria-hidden="true"><use href="#pencil"/></svg>Ubah<span> data</span></button>
             <label class="select control">
               <svg aria-hidden="true"><use href="#order"/></svg>
               <select aria-label="Arah pengurutan" id="direction"><option value="asc">Menaik</option><option value="desc">Menurun</option></select>
@@ -90,11 +95,11 @@
           </div>
           <div id="distribution" hidden>
             <strong id="groupTitle"></strong>
-            <div id="groups"></div>
+            <div id="groups" class="groups"></div>
           </div>
-          <div id="plot" role="img">
-            <div id="bars"></div>
-            <div id="indexes" aria-hidden="true"></div>
+          <div id="plot" class="plot" role="img">
+            <div class="bars"></div>
+            <div class="indexes" aria-hidden="true"></div>
           </div>
           <ul class="legend">
             <li>Data</li><li>Diperiksa</li><li id="movement">Ditukar</li><li>Terurut</li>
@@ -108,6 +113,7 @@
               <button class="square control" id="previous" title="Langkah sebelumnya (←)" aria-label="Langkah sebelumnya"><svg aria-hidden="true"><use href="#step"/></svg></button>
               <button class="primary" id="play"><svg aria-hidden="true"><use href="#icon-play"/></svg><span>Mulai</span></button>
               <button class="square control" id="next" title="Langkah berikutnya (→)" aria-label="Langkah berikutnya"><svg aria-hidden="true"><use href="#step"/></svg></button>
+              <button class="square control" id="finish" title="Langsung ke hasil" aria-label="Langsung ke hasil" hidden><svg aria-hidden="true"><use href="#fast"/></svg></button>
               <label class="select control speed">
                 <svg aria-hidden="true"><use href="#icon-speed"/></svg>
                 <select id="speed" aria-label="Kecepatan simulasi">
@@ -118,6 +124,42 @@
             </div>
           </div>
         </div>
+        <section id="lanes" aria-label="Simulasi berdampingan" hidden></section>
+        <template id="laneTemplate">
+          <article class="panel lane">
+            <div class="heading"><h2></h2><span class="badge"></span></div>
+            <div class="plot" role="img">
+              <div class="bars"></div>
+              <div class="indexes" aria-hidden="true"></div>
+            </div>
+            <progress value="0"></progress>
+            <dl>
+              <div><dt>Langkah</dt><dd><span class="step-count"></span> <small></small></dd></div>
+              <div><dt>Perbandingan</dt><dd class="comparisons"></dd></div>
+              <div><dt class="operation-name"></dt><dd class="operations"></dd></div>
+            </dl>
+            <p class="explanation"></p>
+            <div class="groups" hidden></div>
+          </article>
+        </template>
+        <section id="recap" class="panel" aria-labelledby="recapTitle" hidden>
+          <h2 id="recapTitle">Hasil perbandingan</h2>
+          <p>Urutan berdasarkan jumlah langkah animasi, bukan waktu eksekusi program. Jenis operasi tiap algoritma bisa berbeda.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Ringkasan hasil tiap algoritma">
+            <table>
+              <thead><tr><th>Algoritma</th><th>Langkah</th><th>Perbandingan</th><th>Operasi lain</th><th>Ruang bantu</th><th>Stabil</th></tr></thead>
+              <tbody id="results"></tbody>
+            </table>
+          </div>
+        </section>
+        <dialog id="picker" aria-labelledby="pickTitle">
+          <form id="pickForm">
+            <div class="heading"><h2 id="pickTitle">Pilih algoritma</h2><button type="button" class="square" id="closePicker" aria-label="Tutup"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+            <div class="heading"><p>Pilih minimal dua algoritma.</p><button type="button" id="toggleAll" class="more">Pilih semua</button></div>
+            <div id="choicesList"></div>
+            <button type="submit" class="primary" id="compareSelected">Bandingkan</button>
+          </form>
+        </dialog>
         <aside aria-label="Keterangan algoritma">
           <article class="panel info">
             <div class="heading"><h2 id="name"></h2><span id="level" class="badge"></span></div>

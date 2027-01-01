@@ -4,6 +4,7 @@ const el = id => document.getElementById(id);
 const ikon = nama => `<svg aria-hidden="true"><use href="#${nama}"/></svg>`;
 const halaman = {
   simulasi: ['Simulasi Sorting', `Pilih satu dari ${Object.keys(materi).length} algoritma dan amati cara data diurutkan.`],
+  bandingkan: ['Bandingkan Algoritma', 'Pilih 2–12 algoritma untuk mengurutkan data yang sama, satu langkah setiap ketukan.'],
   materi: ['Materi Sorting', 'Pelajari cara kerja, contoh, dan kompleksitas setiap algoritma.'],
   kuis: ['Kuis Sorting', 'Pilih jawabanmu, lalu lihat penjelasan di setiap soal.']
 };
@@ -19,13 +20,22 @@ const penjelasanMenurun = {
 let laman;
 let jenis = 'bubble';
 let angka = [64, 32, 78, 46, 90, 25, 56, 38, 72, 50];
-let riwayat;
+let pilihanBanding;
+let lintasan = [];
+let batas = 0;
 let posisi = 0;
 let pemutar = null;
 
 function perbaruiTombol() {
   const berjalan = pemutar !== null;
-  const selesai = posisi === riwayat.length - 1;
+  const selesai = posisi === batas;
+  for (const { kartu, riwayat } of lintasan) {
+    if (!kartu) continue;
+    const tuntas = posisi >= riwayat.length - 1;
+    const status = kartu.querySelector('.badge');
+    status.textContent = tuntas ? 'Selesai' : berjalan ? 'Berjalan' : posisi ? 'Jeda' : 'Siap';
+    status.classList.toggle('advanced', !tuntas);
+  }
   el('play').querySelector('use').setAttribute('href', berjalan ? '#icon-pause' : '#icon-play');
   el('play').querySelector('span').textContent = berjalan ? 'Jeda' : selesai ? 'Ulangi' : posisi ? 'Lanjut' : 'Mulai';
 }
@@ -37,37 +47,65 @@ function jeda() {
   perbaruiTombol();
 }
 
-function tampilkan(indeks) {
-  posisi = indeks;
-  const langkah = riwayat[posisi];
-  const selesai = posisi === riwayat.length - 1;
-  if (selesai) jeda();
-  const batang = el('bars').children;
+function gambarLangkah({ id, riwayat, grafik, kartu }, indeks) {
+  const langkah = riwayat[indeks];
+  const selesai = indeks === riwayat.length - 1;
+  const batang = grafik.querySelector('.bars').children;
   langkah.urutan.forEach((id, i) => {
     const status = langkah.tetap.includes(i) ? 'tetap' : langkah.aktif.includes(i) ? langkah.aksi : '';
     batang[id].className = `bar ${status}`;
     batang[id].style.left = `${(i + 0.5) * 100 / angka.length}%`;
   });
-  el('plot').setAttribute('aria-label', `Urutan angka: ${langkah.urutan.map(i => angka[i]).join(', ')}`);
-  if (materi[jenis].papan) {
-    el('groups').innerHTML = langkah.wadah.length
-      ? langkah.wadah.map(item => `<span class="${item.aktif && !selesai ? 'current' : ''}"><b>${item.label}${jenis === 'counting' ? '' : ':'}</b> ${item.isi}</span>`).join('')
-      : materi[jenis].petunjuk;
+  grafik.setAttribute('aria-label', `Urutan angka: ${langkah.urutan.map(i => angka[i]).join(', ')}`);
+  const info = materi[id];
+  if (info.papan) {
+    const grup = kartu ? kartu.querySelector('.groups') : el('groups');
+    grup.innerHTML = langkah.wadah.length
+      ? langkah.wadah.map(item => `<span class="${item.aktif && !selesai ? 'current' : ''}"><b>${item.label}${id === 'counting' ? '' : ':'}</b> ${item.isi}</span>`).join('')
+      : info.petunjuk;
+  }
+  if (kartu) {
+    kartu.querySelector('progress').value = indeks;
+    kartu.querySelector('.step-count').textContent = indeks;
+    kartu.querySelector('.comparisons').textContent = langkah.perbandingan;
+    kartu.querySelector('.operations').textContent = langkah.operasi;
+    kartu.querySelector('.explanation').textContent = indeks ? langkah.pesan : deskripsi(id);
+  } else {
+    el('comparisons').textContent = langkah.perbandingan;
+    el('actions').textContent = langkah.operasi;
+    el('message').textContent = langkah.pesan;
+  }
+}
+
+function tampilkan(indeks) {
+  const sebelumnya = posisi;
+  posisi = indeks;
+  const selesai = posisi === batas;
+  if (selesai) jeda();
+  for (const jalur of lintasan) {
+    // Grafik yang lebih pendek tetap di hasil akhir sampai waktu dimundurkan.
+    const akhir = jalur.riwayat.length - 1;
+    if (sebelumnya >= akhir && indeks >= akhir) continue;
+    gambarLangkah(jalur, Math.min(indeks, akhir));
   }
   el('position').textContent = posisi;
   el('progress').value = posisi;
-  el('progress').style.setProperty('--filled', `${100 * posisi / (riwayat.length - 1)}%`);
-  el('comparisons').textContent = langkah.perbandingan;
-  el('actions').textContent = langkah.operasi;
-  el('message').textContent = langkah.pesan;
+  el('progress').style.setProperty('--filled', `${100 * posisi / batas}%`);
   el('previous').disabled = posisi === 0;
   el('next').disabled = selesai;
+  el('recap').hidden = !selesai || lintasan.length === 1;
   perbaruiTombol();
+  if (lintasan.length > 1 && !selesai && (indeks === 0 || sebelumnya === batas)
+      && el('bench').getBoundingClientRect().top < 0) {
+    el('bench').scrollIntoView({ block: 'start' });
+  }
 }
 
-function siapkan() {
-  jeda();
-  const menurun = el('direction').value === 'desc';
+function deskripsi(id) {
+  return el('direction').value === 'desc' && penjelasanMenurun[id] || materi[id].ringkas;
+}
+
+function infoTunggal() {
   const info = materi[jenis];
   el('name').textContent = info.nama;
   el('level').textContent = info.tingkat;
@@ -75,39 +113,103 @@ function siapkan() {
   el('distribution').hidden = !info.papan;
   el('groupTitle').textContent = info.papan || '';
   document.querySelector('.info .more').href = `#materi/${jenis}`;
-  el('description').textContent = menurun && penjelasanMenurun[jenis] || info.ringkas;
+  el('description').textContent = deskripsi(jenis);
   el('timeLabel').textContent = info.waktu[1].endsWith('*') ? 'Batas waktu' : 'Waktu rata-rata';
   el('timeCost').textContent = info.waktu[1].replace('*', '');
   el('spaceCost').textContent = info.ruang;
   el('actionName').textContent = info.operasi;
   el('movement').textContent = namaGerak[info.operasi];
-  riwayat = simulasi(jenis, angka, menurun);
-  el('progress').max = riwayat.length - 1;
-  el('total').textContent = riwayat.length - 1;
+}
+
+function buatKartu(id, akhir) {
+  const info = materi[id];
+  const kartu = el('laneTemplate').content.firstElementChild.cloneNode(true);
+  kartu.querySelector('h2').innerHTML = ikon(info.ikon) + info.nama;
+  kartu.querySelector('small').textContent = `/ ${akhir}`;
+  kartu.querySelector('progress').max = akhir;
+  kartu.querySelector('progress').setAttribute('aria-label', `Kemajuan ${info.nama}`);
+  kartu.querySelector('.operation-name').textContent = info.operasi;
+  if (info.papan) {
+    const grup = kartu.querySelector('.groups');
+    grup.hidden = false;
+    grup.setAttribute('aria-label', info.papan);
+  }
+  el('lanes').append(kartu);
+  return kartu;
+}
+
+function buatGrafik(grafik) {
+  const batang = grafik.querySelector('.bars');
+  const indeks = grafik.querySelector('.indexes');
 
   // Sisakan tinggi minimum sehingga angka nol dan negatif tetap bisa dibaca.
   const dasar = Math.min(0, ...angka);
   const rentang = Math.max(...angka) - dasar;
-  el('plot').style.setProperty('--count', angka.length);
-  el('bars').replaceChildren();
-  el('indexes').replaceChildren();
+  grafik.style.setProperty('--count', angka.length);
+  batang.replaceChildren();
+  indeks.replaceChildren();
   angka.forEach((nilai, i) => {
     const bar = document.createElement('div');
     bar.style.height = `${rentang ? 12 + 86 * (nilai - dasar) / rentang : 60}%`;
     const label = document.createElement('span');
     label.textContent = nilai;
     bar.append(label);
-    el('bars').append(bar);
-    const indeks = document.createElement('span');
-    indeks.textContent = i;
-    el('indexes').append(indeks);
+    batang.append(bar);
+    const posisiAwal = document.createElement('span');
+    posisiAwal.textContent = i;
+    indeks.append(posisiAwal);
   });
+}
+
+function buatRingkasan() {
+  const urut = lintasan.slice().sort((a, b) => a.riwayat.length - b.riwayat.length);
+  el('results').innerHTML = urut.map(({ id, riwayat }) => {
+    const info = materi[id];
+    const akhir = riwayat.at(-1);
+    return `<tr><th scope="row"><a href="#materi/${id}">${info.nama}</a></th>
+      <td>${riwayat.length - 1}</td><td>${akhir.perbandingan}</td>
+      <td>${akhir.operasi} ${info.operasi.toLowerCase()}</td>
+      <td>${info.ruang}</td><td>${info.stabil ? 'Ya' : 'Tidak'}</td></tr>`;
+  }).join('');
+}
+
+function siapkan() {
+  jeda();
+  const bersama = laman === 'bandingkan';
+  const menurun = el('direction').value === 'desc';
+  el('bench').classList.toggle('comparing', bersama);
+  el('plot').hidden = bersama;
+  el('lanes').hidden = !bersama;
+  el('choose').hidden = !bersama;
+  el('finish').hidden = !bersama;
+  el('lanes').replaceChildren();
+  if (bersama) {
+    pilihanBanding ??= ['bubble', jenis === 'bubble' ? 'selection' : jenis];
+    el('selectedCount').textContent = pilihanBanding.length;
+    el('distribution').hidden = true;
+    el('movement').textContent = 'Berpindah';
+    el('lanes').classList.toggle('many', pilihanBanding.length === 3 || pilihanBanding.length > 4);
+  } else {
+    infoTunggal();
+  }
+  const daftar = bersama ? pilihanBanding : [jenis];
+  lintasan = daftar.map(id => {
+    const riwayat = simulasi(id, angka, menurun);
+    const kartu = bersama ? buatKartu(id, riwayat.length - 1) : null;
+    const grafik = kartu ? kartu.querySelector('.plot') : el('plot');
+    buatGrafik(grafik);
+    return { id, kartu, grafik, riwayat };
+  });
+  batas = Math.max(...lintasan.map(jalur => jalur.riwayat.length - 1));
+  el('progress').max = batas;
+  el('total').textContent = batas;
+  if (bersama) buatRingkasan();
   tampilkan(0);
 }
 
 function pindah(indeks) {
   jeda();
-  tampilkan(Math.max(0, Math.min(indeks, riwayat.length - 1)));
+  tampilkan(Math.max(0, Math.min(indeks, batas)));
 }
 
 function jadwalkan() {
@@ -116,7 +218,7 @@ function jadwalkan() {
 
 function putar() {
   if (pemutar !== null) return jeda();
-  if (posisi === riwayat.length - 1) tampilkan(0);
+  if (posisi === batas) tampilkan(0);
   jadwalkan();
   tampilkan(posisi + 1);
 }
@@ -125,10 +227,14 @@ el('play').onclick = putar;
 el('reset').onclick = () => pindah(0);
 el('previous').onclick = () => pindah(posisi - 1);
 el('next').onclick = () => pindah(posisi + 1);
+el('finish').onclick = () => {
+  pindah(batas);
+  el('recap').scrollIntoView({ block: 'start' });
+};
 el('progress').oninput = e => pindah(Number(e.target.value));
 el('direction').onchange = siapkan;
 el('speed').onchange = () => {
-  el('bars').style.setProperty('--move-time', `${Math.min(420, 380 / Number(el('speed').value))}ms`);
+  el('bench').style.setProperty('--move-time', `${Math.min(420, 380 / Number(el('speed').value))}ms`);
   if (pemutar !== null) {
     clearInterval(pemutar);
     jadwalkan();
@@ -140,7 +246,7 @@ el('random').onclick = () => {
 };
 document.addEventListener('visibilitychange', () => { if (document.hidden) jeda(); });
 document.addEventListener('keydown', e => {
-  if (laman !== 'simulasi' || el('editor').open || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (el('page-simulasi').hidden || el('editor').open || el('picker').open || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === 'Escape' && document.body.classList.contains('focus-mode')) return modeFokus(false);
   if (e.target.closest('input, select, textarea')) return;
   if (e.key === 'ArrowLeft') pindah(posisi - 1);
@@ -150,6 +256,37 @@ document.addEventListener('keydown', e => {
   else return;
   e.preventDefault();
 });
+
+el('choicesList').innerHTML = Object.entries(materi).map(([id, info]) =>
+  `<label><input type="checkbox" name="algoritma" value="${id}">${ikon(info.ikon)}${info.nama}</label>`).join('');
+
+const pilihan = document.querySelectorAll('#choicesList input');
+function hitungPilihan() {
+  const jumlah = el('choicesList').querySelectorAll(':checked').length;
+  el('toggleAll').textContent = jumlah === pilihan.length ? 'Hapus semua' : 'Pilih semua';
+  el('compareSelected').disabled = jumlah < 2;
+  el('compareSelected').textContent = `Bandingkan ${jumlah} algoritma`;
+}
+
+el('choose').onclick = () => {
+  jeda();
+  for (const opsi of pilihan) opsi.checked = pilihanBanding.includes(opsi.value);
+  hitungPilihan();
+  el('picker').showModal();
+};
+el('closePicker').onclick = () => el('picker').close();
+el('choicesList').onchange = hitungPilihan;
+el('toggleAll').onclick = () => {
+  const semua = [...pilihan].every(opsi => opsi.checked);
+  for (const opsi of pilihan) opsi.checked = !semua;
+  hitungPilihan();
+};
+el('pickForm').onsubmit = e => {
+  e.preventDefault();
+  pilihanBanding = new FormData(e.target).getAll('algoritma');
+  el('picker').close();
+  siapkan();
+};
 
 el('edit').onclick = () => {
   jeda();
@@ -271,26 +408,28 @@ el('algorithms').innerHTML = Object.entries(materi).map(([id, item]) =>
 function navigasi() {
   jeda();
   if (document.body.classList.contains('focus-mode')) modeFokus(false);
-  const [tujuan, pilihan] = location.hash.slice(1).split('/');
-  const sebelumnya = jenis;
+  const [tujuan, topik] = location.hash.slice(1).split('/');
   laman = Object.hasOwn(halaman, tujuan) ? tujuan : 'simulasi';
-  if (Object.hasOwn(materi, pilihan)) jenis = pilihan;
+  if (Object.hasOwn(materi, topik)) jenis = topik;
   const [judul, deskripsi] = halaman[laman];
   el('title').textContent = judul;
   el('subtitle').textContent = deskripsi;
   document.title = `SortLab — ${judul}`;
-  for (const id of Object.keys(halaman)) {
-    el(`page-${id}`).hidden = id !== laman;
-    const tautan = document.querySelector(`header nav a[href="#${id}"]`);
-    tautan.setAttribute('aria-current', id === laman ? 'page' : 'false');
+  const bersama = laman === 'bandingkan';
+  const pemain = bersama || laman === 'simulasi';
+  el('page-simulasi').hidden = !pemain;
+  el('page-materi').hidden = laman !== 'materi';
+  el('page-kuis').hidden = laman !== 'kuis';
+  for (const tautan of document.querySelectorAll('header nav a')) {
+    tautan.setAttribute('aria-current', tautan.hash === `#${laman}` ? 'page' : 'false');
   }
-  el('algorithms').hidden = laman === 'kuis';
+  el('algorithms').hidden = bersama || laman === 'kuis';
   for (const tautan of el('algorithms').children) {
     const id = tautan.dataset.algorithm;
     tautan.href = `#${laman}/${id}`;
     tautan.setAttribute('aria-current', id === jenis ? 'true' : 'false');
   }
-  if (!riwayat || sebelumnya !== jenis) siapkan();
+  if (pemain && (bersama ? lintasan.length < 2 : lintasan.length !== 1 || lintasan[0].id !== jenis)) siapkan();
   if (laman === 'materi') bacaMateri();
   window.scrollTo(0, 0);
 }

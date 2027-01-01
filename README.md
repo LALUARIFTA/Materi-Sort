@@ -1,8 +1,14 @@
 # SortLab — Belajar algoritma pengurutan
 
-[Buka website SortLab](https://laluarifta.github.io/Materi-Sort/) · [Materi dan perbandingan](https://laluarifta.github.io/Materi-Sort/#materi/bubble) · [Kuis](https://laluarifta.github.io/Materi-Sort/#kuis)
+[Buka website SortLab](https://laluarifta.github.io/Materi-Sort/) · [Bandingkan algoritma](https://laluarifta.github.io/Materi-Sort/#bandingkan) · [Materi](https://laluarifta.github.io/Materi-Sort/#materi/bubble) · [Kuis](https://laluarifta.github.io/Materi-Sort/#kuis)
 
 Coba **12 algoritma pengurutan** dengan data yang sama, lalu kerjakan **13 soal** dengan pembahasan. Selain membandingkan atau menukar pasangan, beberapa algoritma mengelompokkan angka berdasarkan nilai atau digit.
+
+## Bandingkan secara bersamaan
+
+Di menu **Bandingkan**, pilih 2–12 algoritma. Gunakan **Ubah data** atau **Acak data** sekali untuk semua grafik, lalu tekan **Mulai**. Setiap ketukan memajukan satu langkah animasi di setiap grafik. Grafik yang selesai lebih dulu tetap menampilkan hasilnya. Jeda, langkah maju/mundur, garis waktu, kecepatan, dan arah pengurutan berlaku untuk semuanya.
+
+Coba Bubble Sort dan Selection Sort pada `4, 2, 3, 1`. Perhatikan berapa kali masing-masing membandingkan dan menukar angka. Gunakan **Langsung ke hasil** untuk melihat tabel akhir tanpa menunggu. Jumlah langkah animasi bukan waktu eksekusi; satu langkah bisa berupa perbandingan, pemindahan, atau penjelasan.
 
 ## Praktik pertama
 
