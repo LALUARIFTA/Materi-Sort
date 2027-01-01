@@ -47,6 +47,7 @@
     <symbol id="step" viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z"/></symbol>
     <symbol id="icon-speed" viewBox="0 0 24 24"><path d="M3 18a10 10 0 1 1 18 0H3Zm9-5 4-5"/><circle cx="12" cy="14" r="1"/></symbol>
     <symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="stopwatch" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 8 3-4"/></symbol>
     <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8ZM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
     <symbol id="stats" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></symbol>
@@ -138,16 +139,17 @@
               <div><dt>Perbandingan</dt><dd class="comparisons"></dd></div>
               <div><dt class="operation-name"></dt><dd class="operations"></dd></div>
             </dl>
+            <div class="elapsed"><svg aria-hidden="true"><use href="#stopwatch"/></svg>Waktu eksekusi<strong class="duration"></strong></div>
             <p class="explanation"></p>
             <div class="groups" hidden></div>
           </article>
         </template>
         <section id="recap" class="panel" aria-labelledby="recapTitle" hidden>
           <h2 id="recapTitle">Hasil perbandingan</h2>
-          <p>Urutan berdasarkan jumlah langkah animasi, bukan waktu eksekusi program. Jenis operasi tiap algoritma bisa berbeda.</p>
+          <p>Diurutkan menurut jumlah langkah animasi. Waktu eksekusi diukur terpisah untuk satu kali pengurutan, tanpa animasi.</p>
           <div class="table-scroll" tabindex="0" role="region" aria-label="Ringkasan hasil tiap algoritma">
             <table>
-              <thead><tr><th>Algoritma</th><th>Langkah</th><th>Perbandingan</th><th>Operasi lain</th><th>Ruang bantu</th><th>Stabil</th></tr></thead>
+              <thead><tr><th>Algoritma</th><th>Waktu eksekusi</th><th>Langkah</th><th>Perbandingan</th><th>Operasi lain</th><th>Ruang bantu</th><th>Stabil</th></tr></thead>
               <tbody id="results"></tbody>
             </table>
           </div>
@@ -176,6 +178,7 @@
               <div><dt>Perbandingan</dt><dd id="comparisons">0</dd></div>
               <div><dt id="actionName">Pertukaran</dt><dd id="actions">0</dd></div>
             </dl>
+            <div class="elapsed"><svg aria-hidden="true"><use href="#stopwatch"/></svg>Waktu eksekusi<strong id="singleTime" class="duration"></strong></div>
             <div class="note"><svg aria-hidden="true"><use href="#bulb"/></svg><p id="message" role="status"></p></div>
           </section>
         </aside>
@@ -189,6 +192,14 @@
             <button class="primary" type="submit">Terapkan data</button>
           </form>
         </dialog>
+      </div>
+      <div class="measure-tools">
+        <details>
+          <summary>Bagaimana waktu eksekusi diukur?</summary>
+          <p>Angka dalam mikrodetik (1 µs = 0,001 ms) memperkirakan waktu satu pengurutan JavaScript di perangkatmu. Menyiapkan salinan data, mencatat langkah, dan memutar animasi tidak ikut dihitung.</p>
+          <p>Setelah pemanasan, setiap algoritma mengurutkan data awal berulang kali. Nilai yang ditampilkan adalah median dari lima rata-rata per pengurutan. Untuk data sekecil ini, hasil bisa berubah karena beban perangkat atau ketelitian jam peramban. Jika jam tidak menangkap selisih waktu, hasil ditandai “Tak terukur”.</p>
+        </details>
+        <button type="button" class="more" id="remeasure"><svg aria-hidden="true"><use href="#stopwatch"/></svg>Ukur ulang</button>
       </div>
       <div class="shortcuts" aria-label="Pintasan keyboard"><kbd>Spasi</kbd> Putar / jeda <kbd>←</kbd><kbd>→</kbd> Pindah langkah <kbd>R</kbd> Kembali ke awal</div>
     </section>

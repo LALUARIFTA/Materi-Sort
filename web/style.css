@@ -163,7 +163,15 @@ dl > div + div { border-left: 1px solid var(--line); padding-left: 24px; }
 .activity { display: flex; flex-direction: column; }
 .activity h2 { display: flex; align-items: center; gap: 9px; font-size: 18px; letter-spacing: -.025em; }
 .activity h2 svg { color: var(--accent); }
-.counters { margin: 18px 0; }
+.counters { margin: 14px 0 0; }
+.elapsed { display: flex; align-items: center; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); margin-top: 11px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.duration { margin-left: auto; font-size: 16px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.measure-tools { display: flex; align-items: baseline; gap: 12px; justify-content: space-between; margin: 16px 4px 0; }
+.measure-tools details { margin: 0; font-size: 14px; max-width: 79ch; }
+.measure-tools summary { color: var(--muted); font-size: 13px; font-weight: 650; }
+.measure-tools p { margin-top: 8px; }
+#remeasure { flex: none; font-size: 13px; gap: 5px; }
+#remeasure:disabled { color: var(--muted); text-decoration: none; }
 .counters dd { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .note { display: flex; gap: 9px; background: var(--soft); padding: 12px 14px; border-radius: 12px; }
 .activity .note { min-height: 84px; margin-top: auto; align-items: flex-start; }
@@ -231,7 +239,8 @@ progress::-webkit-progress-value { background-color: var(--accent); border-radiu
   .info, .activity { padding: 18px 22px; }
   .info p { margin: 8px 0 12px; }
   .complexity { padding-bottom: 12px; margin-bottom: 11px; }
-  .counters { margin: 12px 0; }
+  .counters { margin: 10px 0 0; }
+  .elapsed { margin-top: 7px; padding: 6px 0; }
   .activity .note { min-height: 72px; padding: 9px 11px; }
   .player { padding: 12px 22px 18px; }
   .timeline { margin-bottom: 12px; }
@@ -245,7 +254,7 @@ progress::-webkit-progress-value { background-color: var(--accent); border-radiu
   #algorithms a { height: 36px; }
   .activity .note { min-height: 62px; }
   .info, .activity { padding-block: 15px; }
-  .counters { margin: 10px 0; }
+  .counters { margin-top: 7px; }
 }
 @media (max-width: 1050px) {
   .wrap { width: 94%; }
@@ -319,6 +328,10 @@ progress::-webkit-progress-value { background-color: var(--accent); border-radiu
   .activity h2 { display: none; }
   .counters { margin: 0; }
   .counters dd { font-size: 21px; }
+  .elapsed { padding: 7px 0 0; font-size: 12px; margin-top: 8px; }
+  .duration { font-size: 14px; }
+  .measure-tools { margin: 12px 0 0; }
+  .measure-tools summary, #remeasure { font-size: 12px; }
   .info h2, .lesson-grid h2, .comparison h2 { font-size: 21px; }
   .lesson-grid article, .comparison, .quiz { font-size: 14px; padding: 18px; }
   .links { gap: 15px; }
@@ -373,7 +386,7 @@ progress::-webkit-progress-value { background-color: var(--accent); border-radiu
 .lane dl { display: grid; grid-template-columns: .85fr 1fr 1fr; font-variant-numeric: tabular-nums; }
 .lane dd { font-size: 21px; }
 .lane small { font-size: 13px; color: var(--muted); }
-.explanation { background: var(--soft); font-size: 13px; border-radius: 12px; padding: 10px 13px; margin-top: 14px; min-height: 4.8em; color: var(--ink); }
+.explanation { background: var(--soft); font-size: 13px; border-radius: 12px; padding: 10px 13px; min-height: 4.8em; color: var(--ink); }
 .lane .groups { margin-top: 10px; font-size: 12px; }
 #recap { padding: 24px; scroll-margin-top: 175px; }
 #recap p { margin: 8px 0 20px; }

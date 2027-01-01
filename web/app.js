@@ -25,6 +25,8 @@ let lintasan = [];
 let batas = 0;
 let posisi = 0;
 let pemutar = null;
+let jadwalUkur;
+const formatWaktu = new Intl.NumberFormat('id-ID', { maximumSignificantDigits: 3, useGrouping: false });
 
 function perbaruiTombol() {
   const berjalan = pemutar !== null;
@@ -167,10 +169,37 @@ function buatRingkasan() {
     const info = materi[id];
     const akhir = riwayat.at(-1);
     return `<tr><th scope="row"><a href="#materi/${id}">${info.nama}</a></th>
-      <td>${riwayat.length - 1}</td><td>${akhir.perbandingan}</td>
+      <td id="time-${id}"></td><td>${riwayat.length - 1}</td><td>${akhir.perbandingan}</td>
       <td>${akhir.operasi} ${info.operasi.toLowerCase()}</td>
       <td>${info.ruang}</td><td>${info.stabil ? 'Ya' : 'Tidak'}</td></tr>`;
   }).join('');
+}
+
+function tampilkanWaktu({ id, kartu }, teks) {
+  if (kartu) {
+    kartu.querySelector('.duration').textContent = teks;
+    el(`time-${id}`).textContent = teks;
+  } else {
+    el('singleTime').textContent = teks;
+  }
+}
+
+function ukurSemua() {
+  cancelAnimationFrame(jadwalUkur);
+  el('remeasure').disabled = true;
+  const menurun = el('direction').value === 'desc';
+  for (const jalur of lintasan) tampilkanWaktu(jalur, 'Mengukur…');
+
+  // Beri peramban kesempatan menggambar dan menangani input di antara algoritma.
+  let i = 0;
+  function berikutnya() {
+    const jalur = lintasan[i++];
+    const waktu = ukurEksekusi(jalur.id, angka, menurun);
+    tampilkanWaktu(jalur, waktu > 0 ? `${formatWaktu.format(waktu)} µs` : 'Tak terukur');
+    if (i < lintasan.length) jadwalUkur = requestAnimationFrame(berikutnya);
+    else el('remeasure').disabled = false;
+  }
+  jadwalUkur = requestAnimationFrame(berikutnya);
 }
 
 function siapkan() {
@@ -205,6 +234,7 @@ function siapkan() {
   el('total').textContent = batas;
   if (bersama) buatRingkasan();
   tampilkan(0);
+  ukurSemua();
 }
 
 function pindah(indeks) {
@@ -223,6 +253,7 @@ function putar() {
   tampilkan(posisi + 1);
 }
 
+el('remeasure').onclick = ukurSemua;
 el('play').onclick = putar;
 el('reset').onclick = () => pindah(0);
 el('previous').onclick = () => pindah(posisi - 1);

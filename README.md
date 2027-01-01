@@ -10,6 +10,12 @@ Di menu **Bandingkan**, pilih 2–12 algoritma. Gunakan **Ubah data** atau **Aca
 
 Coba Bubble Sort dan Selection Sort pada `4, 2, 3, 1`. Perhatikan berapa kali masing-masing membandingkan dan menukar angka. Gunakan **Langsung ke hasil** untuk melihat tabel akhir tanpa menunggu. Jumlah langkah animasi bukan waktu eksekusi; satu langkah bisa berupa perbandingan, pemindahan, atau penjelasan.
 
+## Waktu eksekusi
+
+Di **Simulasi** dan **Bandingkan**, setiap grafik menampilkan estimasi waktu satu pengurutan JavaScript dalam mikrodetik (1 µs = 0,001 ms). Nilai yang sama muncul di tabel hasil. Klik **Ukur ulang** untuk mengulangi pengukuran tanpa mengubah posisi animasi.
+
+Karena masukan hanya 2–12 angka, peramban mengukur beberapa pengurutan sekaligus dengan `performance.now()` setelah pemanasan. Setiap pengurutan dimulai dari urutan awal yang sama. Hasilnya adalah median dari lima rata-rata per pengurutan. Penyiapan salinan, pencatatan langkah, dan animasi tidak dihitung. Perangkat, peramban, dan beban sistem dapat memengaruhi hasil. Selisih kecil pada contoh ini tidak menentukan algoritma tercepat untuk data besar.
+
 ## Praktik pertama
 
 1. Pilih **Bubble Sort → Ubah data**, masukkan `4, 2, 3, 1`, lalu tekan **Terapkan data**.
