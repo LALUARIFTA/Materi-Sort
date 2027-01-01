@@ -17,7 +17,13 @@ class SortTest {
                 named("Insertion Sort", InsertionSort::sort),
                 named("Merge Sort", MergeSort::sort),
                 named("Quick Sort", QuickSort::sort),
-                named("Heap Sort", HeapSort::sort));
+                named("Heap Sort", HeapSort::sort),
+                named("Shell Sort", ShellSort::sort),
+                named("Cocktail Sort", CocktailSort::sort),
+                named("Comb Sort", CombSort::sort),
+                named("Counting Sort", CountingSort::sort),
+                named("Radix Sort", RadixSort::sort),
+                named("Bucket Sort", BucketSort::sort));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -90,6 +96,14 @@ class SortTest {
         int[] data = {0, -2, 5, -2, 0, -9};
         urutkan.accept(data);
         assertArrayEquals(new int[]{-9, -2, -2, 0, 0, 5}, data);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("algoritma")
+    void mengurutkanDigitBerulangDenganTandaBerbeda(Consumer<int[]> urutkan) {
+        int[] data = {31, -12, 24, 13, 31, -31, 0, 12, -12};
+        urutkan.accept(data);
+        assertArrayEquals(new int[]{-31, -12, -12, 0, 12, 13, 24, 31, 31}, data);
     }
 
     @ParameterizedTest(name = "{0}")

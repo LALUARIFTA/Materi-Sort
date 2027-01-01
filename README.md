@@ -2,7 +2,7 @@
 
 [Buka website SortLab](https://laluarifta.github.io/Materi-Sort/) · [Materi dan perbandingan](https://laluarifta.github.io/Materi-Sort/#materi/bubble) · [Kuis](https://laluarifta.github.io/Materi-Sort/#kuis)
 
-Mengapa Bubble Sort dan Selection Sort bisa menghasilkan deret yang sama dengan jumlah pertukaran berbeda? Jalankan keduanya dengan angka yang sama, lalu bandingkan langkahnya.
+Coba **12 algoritma pengurutan** dengan data yang sama, lalu kerjakan **13 soal** dengan pembahasan. Selain membandingkan atau menukar pasangan, beberapa algoritma mengelompokkan angka berdasarkan nilai atau digit.
 
 ## Praktik pertama
 
@@ -10,6 +10,8 @@ Mengapa Bubble Sort dan Selection Sort bisa menghasilkan deret yang sama dengan 
 2. Pilih urutan **Menaik**. Tekan **Mulai**, atau maju satu langkah setiap kali untuk melihat angka yang diperiksa dan ditukar. Setelah putaran pertama hasilnya `[2, 3, 1, 4]`.
 3. Pilih **Selection Sort**. Simulasi kembali menggunakan data awal. Coba tebak berapa pertukaran yang diperlukan untuk membawa `1` ke depan.
 4. Di **Materi**, pelajari alasan di balik perbedaan tersebut dan bandingkan biaya waktu, memori, serta stabilitas. Kerjakan **Kuis** untuk mendapatkan pembahasan setiap jawaban.
+
+**Coba pengurutan tanpa perbandingan pasangan.** Buka [Radix Sort](https://laluarifta.github.io/Materi-Sort/#materi/radix) dan pilih **Coba contoh ini**. Amati pengelompokan `31, 12, 24, 13` berdasarkan satuan, lalu puluhan. Bandingkan dengan [Counting Sort](https://laluarifta.github.io/Materi-Sort/#simulasi/counting) yang mencatat frekuensi. Pada [Bucket Sort](https://laluarifta.github.io/Materi-Sort/#simulasi/bucket), perbandingan baru diperlukan saat menyusun isi wadah.
 
 Garis waktu bisa digeser maju dan mundur. Di komputer, gunakan **Spasi** untuk putar atau jeda, **←** dan **→** untuk berpindah langkah, serta **R** untuk kembali ke awal. Data masukan boleh berulang atau negatif, sebanyak 2–12 bilangan bulat dari −99 sampai 99. Indeks dimulai dari 0. Tinggi batang menunjukkan besar nilai secara relatif.
 
@@ -25,8 +27,14 @@ Garis waktu bisa digeser maju dan mundur. Di komputer, gunakan **Spasi** untuk p
 | [Merge Sort](sort/src/main/java/com/mycompany/sort/MergeSort.java) | Gabungkan dua bagian terurut. Saat nilainya sama, ambil dari kiri dahulu. |
 | [Quick Sort](sort/src/main/java/com/mycompany/sort/QuickSort.java) | Amati dampak pivot terakhir ketika data sudah terurut. |
 | [Heap Sort](sort/src/main/java/com/mycompany/sort/HeapSort.java) | Pulihkan max-heap setiap kali akar dipindah ke ujung. |
+| [Shell Sort](sort/src/main/java/com/mycompany/sort/ShellSort.java) | Sisipkan elemen pada jarak yang makin kecil. |
+| [Cocktail Sort](sort/src/main/java/com/mycompany/sort/CocktailSort.java) | Sapukan perbandingan maju dan mundur bergantian. |
+| [Comb Sort](sort/src/main/java/com/mycompany/sort/CombSort.java) | Kecilkan jarak dengan faktor 1,3 dan selesaikan pada jarak satu. |
+| [Counting Sort](sort/src/main/java/com/mycompany/sort/CountingSort.java) | Gunakan frekuensi untuk menentukan awal tiap kelompok nilai. |
+| [Radix Sort](sort/src/main/java/com/mycompany/sort/RadixSort.java) | Kelompokkan angka mulai dari digit satuan secara stabil. |
+| [Bucket Sort](sort/src/main/java/com/mycompany/sort/BucketSort.java) | Bagi rentang menjadi wadah, lalu urutkan tiap wadah. |
 
-Contoh Java mengurutkan `int[]` secara menaik. Setiap metode `sort` mengubah array yang diberikan, seperti pada [BubbleSortExample](sort/src/main/java/com/mycompany/sort/BubbleSortExample.java). [Sort](sort/src/main/java/com/mycompany/sort/Sort.java) membandingkan hasil keenam algoritma menggunakan salinan terpisah. Tanpa argumen, data awalnya `3 60 35 2 45 320 5`.
+Contoh Java mengurutkan `int[]` secara menaik. Setiap metode `sort` mengubah array yang diberikan, seperti pada [BubbleSortExample](sort/src/main/java/com/mycompany/sort/BubbleSortExample.java). [Sort](sort/src/main/java/com/mycompany/sort/Sort.java) membandingkan hasil semua algoritma menggunakan salinan terpisah. Tanpa argumen, data awalnya `3 60 35 2 45 320 5`.
 
 Dengan JDK 18 atau lebih baru, dari akar repositori di Bash atau Git Bash:
 

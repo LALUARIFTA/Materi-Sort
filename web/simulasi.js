@@ -8,9 +8,10 @@ function simulasi(jenis, angka, menurun) {
   const riwayat = [];
   let perbandingan = 0;
   let operasi = 0;
+  let wadah = [];
 
   function catat(pesan, aksi = '', aktif = []) {
-    riwayat.push({ urutan: urutan.slice(), tetap: [...tetap], aktif, aksi, pesan, perbandingan, operasi });
+    riwayat.push({ urutan: urutan.slice(), tetap: [...tetap], aktif, aksi, pesan, perbandingan, operasi, wadah });
   }
 
   function banding(i, j, pesan) {
@@ -132,8 +133,154 @@ function simulasi(jenis, angka, menurun) {
     }
   }
 
+  function shell() {
+    for (let jarak = Math.floor(angka.length / 2); jarak > 0; jarak = Math.floor(jarak / 2)) {
+      catat(`Gunakan jarak ${jarak}. Sisipkan angka di antara elemen yang berjarak sama.`);
+      for (let i = jarak; i <= akhir; i++) {
+        for (let j = i; j >= jarak; j -= jarak) {
+          const kiri = j - jarak;
+          if (banding(kiri, j, `Jarak ${jarak}: bandingkan ${nilai(kiri)} dan ${nilai(j)}.`) <= 0) break;
+          tukar(kiri, j, `Geser ${nilai(kiri)} sejauh ${jarak} posisi ke kanan.`);
+        }
+      }
+    }
+  }
+
+  function cocktail() {
+    let kiri = 0;
+    let kanan = akhir;
+    while (kiri < kanan) {
+      let berubah = false;
+      for (let i = kiri; i < kanan; i++) {
+        if (banding(i, i + 1, `Ke kanan: bandingkan ${nilai(i)} dan ${nilai(i + 1)}.`) > 0) {
+          tukar(i, i + 1);
+          berubah = true;
+        }
+      }
+      if (!berubah) break;
+      kunci(kanan--);
+      berubah = false;
+      for (let i = kanan; i > kiri; i--) {
+        if (banding(i - 1, i, `Ke kiri: bandingkan ${nilai(i - 1)} dan ${nilai(i)}.`) > 0) {
+          tukar(i - 1, i);
+          berubah = true;
+        }
+      }
+      if (!berubah) break;
+      kunci(kiri++);
+    }
+  }
+
+  function comb() {
+    let jarak = angka.length;
+    let berubah;
+    do {
+      jarak = Math.max(1, Math.floor(jarak * 10 / 13));
+      berubah = false;
+      for (let i = 0; i + jarak <= akhir; i++) {
+        const j = i + jarak;
+        if (banding(i, j, `Jarak ${jarak}: bandingkan ${nilai(i)} dan ${nilai(j)}.`) > 0) {
+          tukar(i, j);
+          berubah = true;
+        }
+      }
+    } while (jarak > 1 || berubah);
+  }
+
+  function counting() {
+    const min = Math.min(...angka);
+    const frekuensi = Array(Math.max(...angka) - min + 1).fill(0);
+    for (let i = 0; i <= akhir; i++) {
+      const k = nilai(i) - min;
+      frekuensi[k]++;
+      operasi++;
+      wadah = [];
+      frekuensi.forEach((jumlah, j) => {
+        if (jumlah) wadah.push({ label: min + j, isi: `× ${jumlah}`, aktif: k === j });
+      });
+      if (menurun) wadah.reverse();
+      catat(`Catat ${nilai(i)}. Frekuensinya sekarang ${frekuensi[k]}.`, 'banding', [i]);
+    }
+
+    // Awal setiap kelompok adalah jumlah elemen yang mendahuluinya.
+    const posisi = [];
+    let awal = 0;
+    for (let i = 0; i < frekuensi.length; i++) {
+      const k = menurun ? frekuensi.length - 1 - i : i;
+      posisi[k] = awal;
+      awal += frekuensi[k];
+    }
+    const hasil = [];
+    for (const id of urutan) hasil[posisi[angka[id] - min]++] = id;
+
+    // Pindahkan identitas satu per satu agar tidak ada batang ganda saat animasi.
+    hasil.forEach((id, i) => {
+      urutan.splice(urutan.indexOf(id), 1);
+      urutan.splice(i, 0, id);
+      wadah = wadah.map(item => ({ ...item, aktif: item.label === angka[id] }));
+      catat(`Letakkan ${angka[id]} di indeks ${i} sesuai tabel frekuensi.`, 'gerak', [i]);
+      tetap.add(i);
+    });
+  }
+
+  // Setiap snapshot menyimpan isi kelompok saat itu, bukan referensi yang akan berubah.
+  function tampilkanKelompok(kelompok, aktif) {
+    wadah = kelompok.filter(item => item.ids.length).map(item => ({
+      label: item.label, isi: item.ids.map(id => angka[id]).join(', '), aktif: item === aktif
+    }));
+  }
+
+  function sebar(jumlah, indeks, label, pesan) {
+    const grup = Array.from({ length: jumlah }, (_, i) => ({ label: label(i), ids: [] }));
+    const arah = menurun ? grup.slice().reverse() : grup;
+    urutan.forEach((id, i) => {
+      const tujuan = grup[indeks(angka[id])];
+      tujuan.ids.push(id);
+      operasi++;
+      tampilkanKelompok(arah, tujuan);
+      catat(pesan(angka[id], tujuan.label), 'banding', [i]);
+    });
+    urutan.splice(0, urutan.length, ...arah.flatMap(item => item.ids));
+    return arah;
+  }
+
+  function radix() {
+    const offset = -Math.min(0, ...angka);
+    const maks = Math.max(...angka) + offset;
+    if (offset) catat(`Tambahkan ${offset} ke setiap nilai untuk membaca digit tanpa tanda negatif.`);
+    for (let faktor = 1; faktor === 1 || faktor <= maks; faktor *= 10) {
+      const tempat = faktor === 1 ? 'satuan' : faktor === 10 ? 'puluhan' : 'ratusan';
+      const grup = sebar(10, n => Math.floor((n + offset) / faktor) % 10, i => i,
+        (n, digit) => `Digit ${tempat} dari ${offset ? `${n} + ${offset} = ` : ''}${n + offset} adalah ${digit}.`);
+      tampilkanKelompok(grup);
+      catat(`Baca kelompok ${tempat} dari ${menurun ? '9 ke 0' : '0 ke 9'} tanpa membalik isinya.`, 'gerak', urutan.slice());
+    }
+  }
+
+  function bucket() {
+    const min = Math.min(...angka);
+    const rentang = Math.max(...angka) - min + 1;
+    const grup = sebar(angka.length, n => Math.floor((n - min) * angka.length / rentang),
+      i => `B${i + 1}`, (n, label) => `Masukkan ${n} ke wadah ${label} berdasarkan rentang nilainya.`);
+    tampilkanKelompok(grup);
+    catat('Susun wadah sesuai arah pengurutan. Setiap wadah akan diurutkan dengan Insertion Sort.', 'gerak', urutan.slice());
+    let awal = 0;
+    for (const item of grup) {
+      for (let i = 1; i < item.ids.length; i++) {
+        for (let j = i; j > 0; j--) {
+          const p = awal + j;
+          if (banding(p - 1, p, `${item.label}: bandingkan ${nilai(p - 1)} dan ${nilai(p)}.`) <= 0) break;
+          [item.ids[j - 1], item.ids[j]] = [item.ids[j], item.ids[j - 1]];
+          tampilkanKelompok(grup, item);
+          tukar(p - 1, p, `Sisipkan ${nilai(p)} lebih ke kiri di ${item.label}.`);
+        }
+      }
+      awal += item.ids.length;
+    }
+  }
+
   catat('Tekan Mulai atau maju satu langkah untuk melihat cara angka diurutkan.');
-  const algoritma = { bubble, selection, insertion, merge, quick, heap };
+  const algoritma = { bubble, selection, insertion, merge, quick, heap, shell, cocktail, comb, counting, radix, bucket };
   algoritma[jenis](0, akhir);
   urutan.forEach((_, i) => tetap.add(i));
   catat(`Selesai! Semua angka sudah terurut dari ${menurun ? 'terbesar ke terkecil' : 'terkecil ke terbesar'}.`);

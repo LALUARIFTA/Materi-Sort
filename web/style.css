@@ -76,11 +76,11 @@ header { background: var(--paper); border-bottom: 1px solid var(--line); }
 .square { position: relative; width: 40px; height: 40px; display: inline-grid; place-items: center; border-radius: 11px; }
 .square svg { width: 21px; height: 21px; }
 .square:not(:disabled):hover { background: var(--soft); color: var(--accent); }
-.hero { display: flex; align-items: center; justify-content: space-between; min-height: 150px; padding: 5px 0 8px; }
+.hero { display: flex; align-items: center; justify-content: space-between; min-height: 138px; padding: 3px 0 5px; }
 .hero p { font-size: 16px; margin-top: 8px; }
-.hero img { width: min(30%, 322px); height: auto; margin-right: 3%; }
-#algorithms { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 12px; margin-bottom: 22px; }
-#algorithms a { justify-content: center; gap: 9px; background: var(--paper); color: var(--muted); border: 1px solid var(--line); height: 48px; font-size: 14px; font-weight: 700; border-radius: 14px; box-shadow: var(--shadow); white-space: nowrap; }
+.hero img { width: min(30%, 290px); height: auto; margin-right: 3%; }
+#algorithms { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 9px 12px; margin-bottom: 18px; }
+#algorithms a { justify-content: center; gap: 9px; background: var(--paper); color: var(--muted); border: 1px solid var(--line); height: 42px; font-size: 14px; font-weight: 700; border-radius: 13px; box-shadow: var(--shadow); white-space: nowrap; }
 #algorithms svg { width: 20px; height: 20px; }
 #algorithms a:hover { color: var(--accent); border-color: var(--accent); }
 #algorithms a[aria-current=true], .primary { background: var(--primary); color: #fff; border-color: transparent; box-shadow: 0 4px 10px #5d39d829; }
@@ -105,6 +105,13 @@ header { background: var(--paper); border-bottom: 1px solid var(--line); }
 .select svg:last-child { right: 11px; width: 15px; stroke-width: 2.4; }
 .select select { appearance: none; text-align: center; padding: 0 32px 0 37px; outline: none; min-height: 38px; }
 option { color: var(--ink); background-color: var(--paper); }
+#distribution { margin: 14px 24px 0; display: flex; align-items: center; gap: 12px; min-height: 68px; background: var(--page); padding: 8px 12px; border-radius: 12px; font-size: 12px; }
+#groupTitle { flex: none; }
+#groups { display: flex; gap: 4px; flex-wrap: wrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+#groups span { background: var(--paper); border: 1px solid var(--line); border-radius: 7px; padding: 2px 7px; overflow-wrap: anywhere; }
+#groups b { color: var(--accent); margin-right: 3px; }
+#groups .current { border-color: var(--compare); box-shadow: inset 0 -2px var(--compare); color: var(--ink); }
+#distribution:not([hidden]) + #plot { min-height: 172px; }
 #plot { position: relative; flex: 1; min-height: 262px; margin: 12px 24px 0; background: radial-gradient(var(--dot) .9px, transparent 1px) center top / 16px 16px; }
 #bars { position: absolute; inset: 40px 1.5% 30px; }
 .bar { position: absolute; bottom: 0; width: min(calc(71% / var(--count)), 84px); transform: translateX(-50%); color: var(--bar); border-radius: 9px 9px 3px 3px; background: linear-gradient(to bottom, #ffffff26, transparent 90%), currentColor; transition: left var(--move-time, 380ms) cubic-bezier(.4,0,.18,1), color .16s; }
@@ -215,11 +222,11 @@ progress::-webkit-progress-value { background-color: var(--accent); border-radiu
 
 @media (min-width: 951px) and (max-height: 850px) {
   .head { height: 64px; }
-  .hero { min-height: 118px; padding: 0; }
-  .hero img { height: 120px; }
+  .hero { min-height: 106px; padding: 0; }
+  .hero img { height: 106px; }
   h1 { font-size: 38px; }
   #algorithms { margin-bottom: 16px; }
-  #algorithms a { height: 43px; }
+  #algorithms a { height: 38px; }
   .visual { padding-top: 19px; }
   .info, .activity { padding: 18px 22px; }
   .info p { margin: 8px 0 12px; }
@@ -232,8 +239,10 @@ progress::-webkit-progress-value { background-color: var(--accent); border-radiu
   .legend { padding: 14px; }
 }
 @media (min-width: 951px) and (max-height: 750px) {
-  .hero { min-height: 105px; }
-  .hero img { height: 105px; }
+  .hero { min-height: 94px; }
+  .hero img { height: 94px; }
+  #algorithms { margin-bottom: 12px; gap: 6px 10px; }
+  #algorithms a { height: 36px; }
   .activity .note { min-height: 62px; }
   .info, .activity { padding-block: 15px; }
   .counters { margin: 10px 0; }
@@ -253,7 +262,7 @@ progress::-webkit-progress-value { background-color: var(--accent); border-radiu
   .head nav { gap: 19px; }
   .hero { min-height: 125px; }
   .hero p { font-size: 14px; }
-  #algorithms { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 15px; }
+  #algorithms { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 15px; }
   #algorithms a { height: 43px; }
   .bench, .lesson-grid { grid-template-columns: 1fr; }
   aside { grid-template-columns: 1fr 1fr; grid-template-rows: auto; gap: 15px; }
@@ -273,12 +282,14 @@ progress::-webkit-progress-value { background-color: var(--accent); border-radiu
   .brand img { width: 30px; height: 30px; }
   .head nav { grid-row: 2; grid-column: 1 / -1; height: 42px; justify-content: space-around; gap: 0; }
   .head nav a { font-size: 14px; gap: 6px; }
-  .hero { min-height: 111px; padding: 18px 0; }
+  .hero { min-height: 111px; padding: 18px 0; gap: 9px; }
   h1 { font-size: clamp(23px, 6.2vw, 31px); }
   .hero p { font-size: 13px; margin-top: 6px; line-height: 1.55; }
   .hero img { width: min(27%, 110px); height: auto; aspect-ratio: 1.05; object-fit: cover; }
-  #algorithms { gap: 7px; }
-  #algorithms a { font-size: 12px; border-radius: 10px; height: 40px; }
+  #algorithms { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-bottom: 12px; }
+  #algorithms a { font-size: 12px; border-radius: 10px; height: 35px; }
+  #distribution { gap: 5px; flex-wrap: wrap; margin: 12px 10px 0; padding: 7px 9px; font-size: 11px; }
+  #groups span { padding-inline: 5px; }
   #algorithms svg { display: none; }
   .panel { border-radius: 17px; }
   .visual { padding-top: 13px; }

@@ -3,12 +3,16 @@
 const el = id => document.getElementById(id);
 const ikon = nama => `<svg aria-hidden="true"><use href="#${nama}"/></svg>`;
 const halaman = {
-  simulasi: ['Simulasi Sorting', 'Pilih algoritma dan amati cara data diurutkan, langkah demi langkah.'],
+  simulasi: ['Simulasi Sorting', `Pilih satu dari ${Object.keys(materi).length} algoritma dan amati cara data diurutkan.`],
   materi: ['Materi Sorting', 'Pelajari cara kerja, contoh, dan kompleksitas setiap algoritma.'],
   kuis: ['Kuis Sorting', 'Pilih jawabanmu, lalu lihat penjelasan di setiap soal.']
 };
-const namaGerak = { Pertukaran: 'Ditukar', Pergeseran: 'Digeser', Penggabungan: 'Digabung' };
+const namaGerak = {
+  Pertukaran: 'Ditukar', Pergeseran: 'Digeser', Penggabungan: 'Digabung',
+  Pencatatan: 'Disusun', Penempatan: 'Disusun', Pemindahan: 'Dipindah'
+};
 const penjelasanMenurun = {
+  cocktail: 'Gerakkan angka kecil ke kanan dan angka besar ke kiri secara bergantian. Setiap sapuan mempersempit bagian yang belum terurut.',
   selection: 'Cari angka terbesar di bagian yang belum terurut, lalu pindahkan ke posisi paling kiri dari bagian itu.',
   heap: 'Susun data sebagai pohon dengan angka terkecil di akar. Pindahkan akar ke ujung, perkecil pohon, lalu rapikan lagi.'
 };
@@ -45,6 +49,11 @@ function tampilkan(indeks) {
     batang[id].style.left = `${(i + 0.5) * 100 / angka.length}%`;
   });
   el('plot').setAttribute('aria-label', `Urutan angka: ${langkah.urutan.map(i => angka[i]).join(', ')}`);
+  if (materi[jenis].papan) {
+    el('groups').innerHTML = langkah.wadah.length
+      ? langkah.wadah.map(item => `<span class="${item.aktif && !selesai ? 'current' : ''}"><b>${item.label}${jenis === 'counting' ? '' : ':'}</b> ${item.isi}</span>`).join('')
+      : materi[jenis].petunjuk;
+  }
   el('position').textContent = posisi;
   el('progress').value = posisi;
   el('progress').style.setProperty('--filled', `${100 * posisi / (riwayat.length - 1)}%`);
@@ -62,10 +71,13 @@ function siapkan() {
   const info = materi[jenis];
   el('name').textContent = info.nama;
   el('level').textContent = info.tingkat;
-  el('level').classList.toggle('advanced', info.tingkat === 'Lanjutan');
+  el('level').classList.toggle('advanced', info.tingkat !== 'Dasar');
+  el('distribution').hidden = !info.papan;
+  el('groupTitle').textContent = info.papan || '';
   document.querySelector('.info .more').href = `#materi/${jenis}`;
   el('description').textContent = menurun && penjelasanMenurun[jenis] || info.ringkas;
-  el('timeCost').textContent = info.waktu[1];
+  el('timeLabel').textContent = info.waktu[1].endsWith('*') ? 'Batas waktu' : 'Waktu rata-rata';
+  el('timeCost').textContent = info.waktu[1].replace('*', '');
   el('spaceCost').textContent = info.ruang;
   el('actionName').textContent = info.operasi;
   el('movement').textContent = namaGerak[info.operasi];

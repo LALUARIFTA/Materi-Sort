@@ -77,6 +77,87 @@ const materi = {
     contoh: ['4  2  3  1', '3  2  1  4', '2  1  3  4', '1  2  3  4'],
     amati: 'Awalnya 4 adalah akar. Setelah bertukar dengan 1, bandingkan dua anaknya, 2 dan 3. Tukar 1 dengan 3 agar akar kembali menjadi nilai terbesar di bagian aktif.',
     alasan: 'Membangun heap butuh O(n). Setiap pengambilan akar bisa menurunkan satu elemen sepanjang tinggi pohon, O(log n). Batas waktu di tabel berlaku untuk kunci berbeda. Jika semua sama, penurunan langsung berhenti dan versi ini cukup O(n).'
+  },
+  shell: {
+    nama: 'Shell Sort', ikon: 'shell', tingkat: 'Lanjutan', operasi: 'Pergeseran',
+    ringkas: 'Sisipkan angka dalam kelompok yang dipisahkan jarak tertentu. Perkecil jarak sampai semua tetangga terurut.',
+    waktu: ['O(n log n)', 'O(n²)*', 'O(n²)'], ruang: 'O(1)', stabil: false,
+    langkah: [
+      'Mulai dengan jarak setengah panjang data, dibulatkan ke bawah. Untuk empat angka, jaraknya 2.',
+      'Sisipkan setiap angka ke kelompoknya seperti Insertion Sort, tetapi geser mundur sejauh jarak itu setiap kali.',
+      'Bagi jarak dengan dua dan bulatkan ke bawah. Selesaikan putaran berjarak 1 sebelum berhenti.'
+    ],
+    contoh: ['4  2  3  1', '3  1  4  2', '1  2  3  4'],
+    amati: 'Pada jarak 2, urutkan indeks 0 dan 2, lalu indeks 1 dan 3. Angka 1 langsung melompat dua posisi ke kiri. Putaran terakhir memakai jarak 1.',
+    alasan: 'Biaya bergantung pada urutan jarak. Versi yang membagi dua jarak memeriksa sekitar log₂ n putaran, bahkan saat data sudah rapi. Pergeseran jauh bisa melewati elemen bernilai sama.'
+  },
+  cocktail: {
+    nama: 'Cocktail Sort', ikon: 'cocktail', tingkat: 'Dasar', operasi: 'Pertukaran',
+    ringkas: 'Gerakkan angka besar ke kanan dan angka kecil ke kiri secara bergantian. Variasi Bubble Sort ini juga disebut Cocktail Shaker Sort.',
+    waktu: ['O(n)', 'O(n²)', 'O(n²)'], ruang: 'O(1)', stabil: true,
+    langkah: [
+      'Sapukan perbandingan dari kiri ke kanan. Tukar dua tetangga jika angka di kiri lebih besar.',
+      'Keluarkan posisi paling kanan dari bagian aktif. Sekarang sapu dari kanan ke kiri, tetap dengan aturan pertukaran yang sama.',
+      'Persempit batas kiri. Ulangi sampai batas bertemu atau satu sapuan tidak menghasilkan pertukaran.'
+    ],
+    contoh: ['4  2  3  1', '2  3  1  4', '1  2  3  4'],
+    amati: 'Saat maju, 4 mencapai ujung kanan. Saat berbalik arah, 1 melewati 3 dan 2 hingga mencapai ujung kiri. Bandingkan dengan Bubble Sort pada data yang sama.',
+    alasan: 'Sapuan balik membantu angka kecil yang tersangkut di ujung kanan. Data yang sudah terurut hanya perlu satu sapuan. Jika banyak pasangan terbalik, jumlah pertukaran tetap bisa kuadrat.'
+  },
+  comb: {
+    nama: 'Comb Sort', ikon: 'comb', tingkat: 'Lanjutan', operasi: 'Pertukaran',
+    ringkas: 'Bandingkan pasangan yang berjauhan dalam satu sapuan. Kecilkan jaraknya secara bertahap sampai yang diperiksa hanya tetangga.',
+    waktu: ['O(n log n)', 'O(n²)*', 'O(n²)'], ruang: 'O(1)', stabil: false,
+    langkah: [
+      'Mulai dengan jarak sepanjang data. Sebelum setiap sapuan, bagi jarak dengan 1,3 dan bulatkan ke bawah, paling kecil 1.',
+      'Periksa setiap pasangan pada jarak itu sekali dari kiri ke kanan. Tukar jika urutannya terbalik.',
+      'Pada jarak 1, terus ulangi sapuan sampai tidak ada lagi pertukaran.'
+    ],
+    contoh: ['4  3  1  2', '2  3  1  4', '1  3  2  4', '1  2  3  4'],
+    amati: 'Jarak 3 membawa 2 ke depan. Jarak 2 membawa 1 ke depan. Pada jarak 1, angka 3 dan 2 bertukar. Satu sapuan lagi memastikan tidak ada pasangan yang terbalik.',
+    alasan: 'Berbeda dari Shell Sort, Comb Sort hanya melakukan satu sapuan per jarak di atas 1. Jarak menyusut secara geometris. Tahap terakhir dapat memerlukan banyak sapuan seperti Bubble Sort.'
+  },
+  counting: {
+    nama: 'Counting Sort', ikon: 'counting', tingkat: 'Distribusi', operasi: 'Pencatatan',
+    papan: 'Frekuensi', petunjuk: 'Nilai × jumlah kemunculan',
+    ringkas: 'Hitung frekuensi tiap nilai. Gunakan jumlah itu untuk menentukan posisi setiap angka tanpa membandingkan pasangan.',
+    waktu: ['O(n + k)', 'O(n + k)', 'O(n + k)'], ruang: 'O(n + k)', stabil: true,
+    langkah: [
+      'Cari nilai minimum dan maksimum. Buat k penghitung, dengan k = maksimum − minimum + 1. Nilai x memakai indeks x − minimum.',
+      'Hitung kemunculan setiap angka. Jumlah semua frekuensi sebelum suatu nilai adalah indeks awal kelompoknya.',
+      'Baca data awal dari kiri ke kanan. Tempatkan angka di posisi berikutnya dalam kelompoknya agar urutan nilai yang sama tetap terjaga.'
+    ],
+    contoh: ['4  2  4  1', '1  2  4  4'],
+    amati: 'Tabel memuat 1 × 1, 2 × 1, dan 4 × 2. Karena ada dua angka lebih kecil dari 4, kedua angka 4 mulai mengisi indeks 2 dan 3.',
+    alasan: 'Efisien jika rentang k kecil. Dua angka yang sangat berjauhan bisa membutuhkan tabel besar. Untuk rentang di atas satu juta, contoh Java menyimpan frekuensi dalam TreeMap dengan waktu O(n log(u + 1)) untuk u nilai unik, bukan tabel padat.'
+  },
+  radix: {
+    nama: 'Radix Sort', ikon: 'radix', tingkat: 'Distribusi', operasi: 'Penempatan',
+    papan: 'Kelompok digit', petunjuk: 'Digit 0–9 dan anggotanya',
+    ringkas: 'Kelompokkan angka berdasarkan digit satuan, lalu puluhan, dan seterusnya. Pertahankan urutan di dalam setiap kelompok.',
+    waktu: ['O(d·n)', 'O(d·n)', 'O(d·n)'], ruang: 'O(n)', stabil: true,
+    langkah: [
+      'Mulai dari satuan. Jika ada angka negatif, tambahkan lawan dari nilai minimum ke semua angka saat membaca digit. Nilai asli tetap ditampilkan.',
+      'Masukkan tiap angka ke kelompok 0 sampai 9 sesuai digit yang dibaca. Ambil kembali dari kelompok 0 hingga 9 tanpa membalik isi satu kelompok pun.',
+      'Ulangi dengan puluhan, ratusan, dan seterusnya sampai semua digit selesai diproses.'
+    ],
+    contoh: ['31  12  24  13', '31  12  13  24', '12  13  24  31'],
+    amati: 'Setelah membaca satuan, 12 ada sebelum 13. Saat membaca puluhan, keduanya masuk kelompok 1. Menjaga urutan di kelompok itu membuat 12 tetap mendahului 13.',
+    alasan: 'Untuk d digit desimal, setiap angka ditempatkan d kali. Basis 10 tetap sehingga waktu O(d·n). Saat mengurutkan menurun, baca kelompok dari 9 ke 0, tetapi pertahankan urutan anggota di tiap kelompok.'
+  },
+  bucket: {
+    nama: 'Bucket Sort', ikon: 'bucket', tingkat: 'Distribusi', operasi: 'Pemindahan',
+    papan: 'Isi wadah', petunjuk: 'B1 untuk rentang nilai terendah',
+    ringkas: 'Bagi rentang nilai menjadi beberapa wadah. Urutkan isi setiap wadah secara terpisah lalu gabungkan hasilnya.',
+    waktu: ['O(n)', 'O(n)', 'O(n²)'], ruang: 'O(n)', stabil: true,
+    langkah: [
+      'Siapkan n wadah. Untuk nilai x, nomor wadah adalah 1 + pembulatan ke bawah dari (x − minimum) × n / (maksimum − minimum + 1).',
+      'Masukkan setiap angka sesuai rentangnya. Kumpulkan wadah dari nomor terkecil hingga terbesar.',
+      'Urutkan setiap bagian dengan Insertion Sort. Karena rentang wadah tidak tumpang tindih, seluruh data kini terurut.'
+    ],
+    contoh: ['9  2  8  1', '2  1  9  8', '1  2  9  8', '1  2  8  9'],
+    amati: 'B1 menerima 2 dan 1. B4 menerima 9 dan 8. B2 dan B3 kosong. Cukup urutkan dua pasangan itu tanpa membandingkan angka dari wadah yang berbeda.',
+    alasan: 'Waktu rata-rata linear bila nilai tersebar merata dan jumlah wadah sebanding dengan n. Jika banyak nilai menumpuk di satu wadah dalam urutan terbalik, Insertion Sort bisa membutuhkan waktu kuadrat. Statistik menghitung penempatan awal dan pergeseran di dalam wadah.'
   }
 };
 
@@ -110,6 +191,36 @@ const kuis = [
     soal: 'Di dalam max-heap, apakah yang pasti benar sebelum akar dipindahkan ke ujung array?',
     opsi: ['Semua anak kiri lebih kecil dari anak kanan', 'Array sudah terurut menaik', 'Akar memuat salah satu nilai terbesar', 'Akar memuat nilai terkecil'], benar: 2,
     alasan: 'Setiap induk bernilai setidaknya sebesar anaknya. Karena itu, tidak ada elemen dalam heap yang melebihi akar.'
+  },
+  {
+    soal: 'Shell Sort memakai jarak awal n/2 yang selalu dibagi dua dan dibulatkan ke bawah. Untuk 10 angka, berapa urutan jaraknya?',
+    opsi: ['10, 9, 8, 7', '5, 3, 1', '5, 2, 1', '2, 4, 8'], benar: 2,
+    alasan: 'Setengah dari 10 adalah 5. Setelah pembulatan, jarak berikutnya 2 lalu 1. Tahap terakhir menyisipkan antartetangga.'
+  },
+  {
+    soal: 'Setelah sapuan maju Cocktail Sort menghasilkan [2, 3, 1, 4], apa hasil sapuan balik untuk urutan menaik?',
+    opsi: ['[1, 2, 3, 4]', '[2, 1, 3, 4]', '[4, 3, 2, 1]', '[2, 3, 1, 4]'], benar: 0,
+    alasan: 'Angka 4 sudah final. Angka 1 bertukar dengan 3 lalu dengan 2 dalam satu sapuan dari kanan ke kiri.'
+  },
+  {
+    soal: 'Kapan Comb Sort boleh berhenti?',
+    opsi: ['Saat jarak pertama selesai', 'Saat jarak menjadi 2', 'Saat ada sapuan tanpa pertukaran pada jarak berapa pun', 'Saat jarak 1 dan satu sapuan tidak menukar apa pun'], benar: 3,
+    alasan: 'Pada jarak di atas 1, masih mungkin ada pasangan bersebelahan yang terbalik.'
+  },
+  {
+    soal: 'Untuk data [−2, 0, 2, −2], berapa banyak penghitung dalam tabel padat Counting Sort?',
+    opsi: ['3', '5', '4', '2'], benar: 1,
+    alasan: 'Rentang dari −2 sampai 2 mencakup lima nilai. Nilai −1 dan 1 memiliki frekuensi nol.'
+  },
+  {
+    soal: 'Pada Radix Sort menaik, bagaimana urutan [31, 12, 24, 13] setelah hanya digit satuan diproses?',
+    opsi: ['[12, 13, 24, 31]', '[13, 12, 31, 24]', '[31, 12, 13, 24]', '[31, 24, 13, 12]'], benar: 2,
+    alasan: 'Baca kelompok satuan 1, 2, 3, lalu 4. Digit puluhan baru diperiksa pada tahap berikutnya.'
+  },
+  {
+    soal: 'Kondisi apa yang dapat memperlambat Bucket Sort dengan Insertion Sort di tiap wadah?',
+    opsi: ['Setiap wadah berisi satu angka', 'Banyak angka terbalik menumpuk dalam satu wadah', 'Semua wadah berisi data yang sudah terurut', 'Jumlah wadah sama dengan jumlah angka'], benar: 1,
+    alasan: 'Wadah besar dengan urutan terbalik memerlukan banyak pergeseran saat disusun dengan Insertion Sort.'
   },
   {
     soal: 'Kamu perlu mempertahankan urutan peserta dengan nilai sama dan menjamin waktu terburuk O(n log n). Memori tambahan tersedia. Mana yang sesuai?',

@@ -14,6 +14,12 @@ public class Sort {
         compare("Merge Sort", data, MergeSort::sort);
         compare("Quick Sort", data, QuickSort::sort);
         compare("Heap Sort", data, HeapSort::sort);
+        compare("Shell Sort", data, ShellSort::sort);
+        compare("Cocktail Sort", data, CocktailSort::sort);
+        compare("Comb Sort", data, CombSort::sort);
+        compare("Counting Sort", data, CountingSort::sort);
+        compare("Radix Sort", data, RadixSort::sort);
+        compare("Bucket Sort", data, BucketSort::sort);
     }
 
     private static void compare(String name, int[] data, Consumer<int[]> algorithm) {
